@@ -1,23 +1,22 @@
-"""Menyimpan acara dan peserta dalam satu file teks UTF-8."""
+"""Mengatur pembacaan dan penyimpanan data acara serta peserta dalam satu file TXT"""
 
-import csv  # Membaca kolom berpemisah | dan menangani tanda | dalam nama.
-import os  # Mengganti file aktif setelah seluruh data selesai ditulis.
-from pathlib import Path  # Menentukan lokasi file.
-from tempfile import TemporaryDirectory  # Menampung hasil tulis sementara.
-from .model import Acara  # Memvalidasi data sebelum ditampilkan.
-from .validasi import id_acara  # Menyeragamkan ID pada setiap baris.
+import csv  # csv membaca kolom dengan pemisah | dan menangani tanda tersebut dalam nama
+import os  # Mengganti file aktif setelah seluruh data selesai ditulis
+from pathlib import Path  # Menentukan lokasi file
+from tempfile import TemporaryDirectory  # Menyiapkan folder sementara sebelum mengganti file utama
+from .data_acara import Acara, id_acara  # Membentuk acara dan memeriksa ID
 
 
 class PenyimpananTXT:
-    """Membaca dan menulis baris ACARA dan PESERTA dalam satu file TXT."""
+    """Membaca dan menulis data acara serta peserta dalam file TXT"""
 
     def __init__(self, path):
-        """Simpan lokasi file dari path. Kembali None."""
+        """Menentukan lokasi file dan menyiapkan nomor acara terakhir"""
         self.path = Path(path)
         self.nomor_terakhir = 0
 
     def muat(self):
-        """Baca seluruh baris dan kembalikan daftar objek Acara."""
+        """Membaca setiap baris file dan membentuk daftar objek acara"""
         data = {}
         terakhir = 0
         with open(self.path, "r", encoding="utf-8", newline="") as file:
@@ -29,13 +28,13 @@ class PenyimpananTXT:
                 if len(header) == 3:
                     terakhir = int(header[2])
                     if not 0 <= terakhir <= 9999:
-                        raise ValueError("Nomor acara terakhir tidak valid.")
+                        raise ValueError("Nomor acara terakhir tidak valid")
                 for baris in pembaca:
                     if len(baris) in (6, 8, 9) and baris[0] == "ACARA":
                         jenis, kode, nama, kategori, ruangan, kuota = baris[:6]
                         kode = id_acara(kode)
                         if kode in data:
-                            raise ValueError("ID acara duplikat.")
+                            raise ValueError("ID acara duplikat")
                         data[kode] = dict(id=kode, nama=nama, kategori=kategori,
                                           ruangan=ruangan, kuota=kuota, peserta=[])
                         if len(baris) >= 8:
@@ -46,10 +45,10 @@ class PenyimpananTXT:
                         jenis, kode, npm, nama, prodi = baris
                         kode = id_acara(kode)
                         if kode not in data:
-                            raise ValueError("Acara peserta belum tercatat.")
+                            raise ValueError("Acara peserta belum tercatat")
                         data[kode]["peserta"].append(dict(npm=npm, nama=nama, prodi=prodi))
                     else:
-                        raise ValueError("Jenis baris atau jumlah kolom salah.")
+                        raise ValueError("Jenis baris atau jumlah kolom salah")
             except (csv.Error, ValueError) as error:
                 raise ValueError(f"TXT baris {pembaca.line_num}: {error}") from error
 
@@ -60,7 +59,7 @@ class PenyimpananTXT:
         return hasil
 
     def simpan(self, daftar_acara):
-        """Tulis daftar acara beserta pesertanya ke file TXT. Kembali None."""
+        """Menulis seluruh data acara dan peserta ke file sementara sebelum mengganti file utama"""
         daftar_acara = list(daftar_acara)
         terakhir = self.nomor_terakhir
         for acara in daftar_acara:

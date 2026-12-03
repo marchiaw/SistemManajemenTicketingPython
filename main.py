@@ -1,18 +1,18 @@
-"""Titik masuk aplikasi desktop manajemen acara FMIPA."""
+"""File utama untuk menjalankan aplikasi Ticketing FMIPA"""
 
-# tkinter membuat jendela utama dan menyediakan exception ketika GUI gagal dibuka.
+# Tkinter digunakan untuk membuat jendela utama dan menangani kesalahan saat membukanya
 import tkinter as tk
-# Path menentukan lokasi data relatif terhadap proyek, tidak bergantung pada cwd.
+# Path menentukan lokasi data berdasarkan folder proyek
 from pathlib import Path
 
-# Layanan menangani aturan aplikasi, penyimpanan menangani berkas, UI menangani aksi.
-from ticketing.services import LayananTicketing
-from ticketing.storage import PenyimpananTXT
-from ticketing.ui import TicketingUI
+# Mengambil modul layanan, penyimpanan, dan tampilan aplikasi
+from ticketing.pengelolaan import LayananTicketing
+from ticketing.penyimpanan import PenyimpananTXT
+from ticketing.tampilan import TicketingUI
 
 
 def main():
-    """Buka aplikasi dan proses event hingga ditutup. Kembali kode keluar integer."""
+    """Menyiapkan penyimpanan, layanan, dan jendela utama aplikasi"""
     folder_data = Path(__file__).resolve().parent / "data"
     try:
         root = tk.Tk()
@@ -21,8 +21,7 @@ def main():
         return 1
 
     layanan = LayananTicketing(PenyimpananTXT(folder_data / "acara.txt"))
-    contoh = PenyimpananTXT(folder_data / "contoh_acara.txt")
-    TicketingUI(root, layanan, contoh)
+    TicketingUI(root, layanan)
     root.mainloop()
     return 0
 

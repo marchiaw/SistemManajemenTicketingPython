@@ -1,22 +1,24 @@
-"""Menyediakan algoritma pencarian, pengurutan, dan penjumlahan kuota."""
+"""Berisi fungsi pencarian, pengurutan, dan penjumlahan data"""
 
 
 def linear_search(data, kata, kolom):
-    """Periksa atribut kolom pada tiap acara. Kembalikan list hasil pencarian."""
+    """Mencari data satu per satu berdasarkan kata kunci dan kolom yang dipilih"""
+    # List ini menampung data yang cocok dengan kata kunci
     hasil = []
     for acara in data:
-        # getattr membaca atribut berdasarkan nama kolom, misalnya acara.nama.
+        # getattr membaca atribut berdasarkan nama kolom, misalnya acara.nama
         nilai = getattr(acara, kolom).casefold()
         if kata in nilai:
+            # Masukkan data yang cocok ke hasil pencarian
             hasil.append(acara)
     return hasil
 
 
 def insertion_sort(data, kunci, menurun=False):
-    """Kembalikan salinan list yang diurutkan memakai fungsi kunci."""
+    """Mengurutkan salinan data dengan menyisipkan setiap data ke posisi yang sesuai"""
     hasil = list(data)
 
-    # Anggap bagian kiri sudah urut. Sisipkan item berikutnya pada posisi tepat.
+    # Bagian kiri dianggap sudah urut, data yang berikutnya disisipkan ke posisi yang sesuai
     for i in range(1, len(hasil)):
         item = hasil[i]
         nilai = kunci(item)
@@ -31,14 +33,16 @@ def insertion_sort(data, kunci, menurun=False):
 
             if not perlu_geser:
                 break
+            # Menggeser data ke kanan sampai posisi yang sesuai ditemukan
             hasil[posisi] = hasil[posisi - 1]
             posisi -= 1
 
+        # Sisipkan data pada posisi yang sudah ditemukan
         hasil[posisi] = item
 
     return hasil
 
 
 def jumlah_kuota(*angka):
-    """Kembalikan jumlah semua angka. Banyaknya argumen boleh berbeda-beda."""
+    """Menjumlahkan semua angka yang diberikan, Jumlah argumen bisa berbeda berbeda"""
     return sum(angka)

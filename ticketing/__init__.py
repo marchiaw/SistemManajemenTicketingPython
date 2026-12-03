@@ -1,1 +1,1 @@
-"""Paket aplikasi pengelolaan acara dan tiket FMIPA."""
+"""Package yang berisi modul aplikasi Ticketing FMIPA."""
